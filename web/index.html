@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="description" content="NEXUS — a creative workspace experiment built with Blood.">
+<title>NEXUS — Creative Workspace</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    color-scheme: dark;
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #e9edf5;
+    background: #090d16;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100svh;
+    margin: 0;
+    padding: clamp(18px, 4vw, 52px);
+    background:
+      radial-gradient(ellipse at 14% 0%, #21395a55, transparent 38%),
+      radial-gradient(ellipse at 90% 15%, #4a326344, transparent 32%),
+      linear-gradient(145deg, #0b1220, #090d16 58%, #10101d);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .18;
+    background-image: radial-gradient(#a9c4ed 0.6px, transparent 0.6px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, black, transparent 75%);
+  }
+  main { width: min(100%, 1280px); margin: 0 auto; position: relative }
+  .masthead {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    margin: 0 2px 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0 }
+  .mark {
+    width: 38px; height: 38px; border-radius: 13px;
+    background: linear-gradient(145deg, #9cc7ff, #8b83e9 58%, #c2a7ff);
+    box-shadow: 0 8px 28px #829be944, inset 0 1px #ffffff99;
+    position: relative;
+  }
+  .mark::before, .mark::after {
+    content: ""; position: absolute; background: #10182b; border-radius: 3px;
+    transform: rotate(45deg);
+  }
+  .mark::before { width: 17px; height: 5px; left: 10px; top: 16px }
+  .mark::after { width: 5px; height: 17px; left: 16px; top: 10px }
+  .brand-name { font-size: 15px; font-weight: 760; letter-spacing: .18em }
+  .brand-sub { color: #8492a9; font-size: 11px; letter-spacing: .13em; margin-top: 1px }
+  .edition {
+    color: #a8b7ce; border: 1px solid #8fa8cc30; background: #9eb9e90c;
+    border-radius: 999px; padding: 7px 11px; font-size: 11px; letter-spacing: .12em;
+  }
+  .intro { margin: 0 2px 16px; display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap }
+  .eyebrow { color: #8da9d0; font-size: 10px; letter-spacing: .22em; font-weight: 700 }
+  h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.1; letter-spacing: -.045em; margin: 7px 0 5px; font-weight: 650 }
+  .intro p { color: #94a1b6; margin: 0; max-width: 620px }
+  .live {
+    display: flex; align-items: center; gap: 8px; color: #91a3bd; font-size: 11px;
+    border: 1px solid #a9c5e51c; border-radius: 999px; padding: 8px 12px; background: #ffffff06;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #77d6b2; box-shadow: 0 0 12px #77d6b288 }
+  .frame {
+    border: 1px solid #a6c3ee2b; border-radius: 22px; padding: 10px;
+    background: linear-gradient(135deg, #ffffff12, #ffffff04 42%, #8e9fe50b);
+    box-shadow: 0 28px 90px #0008, inset 0 1px #ffffff12;
+    backdrop-filter: blur(10px);
+  }
+  #surface {
+    position: relative; width: 100%; height: min(74vh, 760px); min-height: 560px;
+    overflow: hidden; border-radius: 14px; outline: 1px solid #ffffff12;
+    background: #111722; user-select: none; touch-action: pan-y pinch-zoom;
+  }
+  #surface > canvas, #access, #access-overlay {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  :is(#access,#access-overlay) button {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    margin: 0; padding: 0; border: 0; background: none; color: transparent; border-radius: 6px;
+  }
+  :is(#access,#access-overlay) button:focus-visible { outline: 2px solid #b7d5ff; outline-offset: -5px }
+  :is(#access,#access-overlay) input {
+    position: absolute; top: 0; left: 0; pointer-events: auto; user-select: text; touch-action: auto;
+    background: transparent; border: 0; padding: 0 10px; font: 13px system-ui; color: #edf3ff;
+    caret-color: #b9d5ff; border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none;
+  }
+  @media (pointer: coarse) { :is(#access,#access-overlay) input { font-size: 16px } }
+  :is(#access,#access-overlay):not(.blood-focus) input:focus-visible { outline: 2px solid #b7d5ff }
+  :is(#access,#access-overlay).pointer-focus :is(input,button):focus { outline: none }
+  .underbar {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    color: #7f8da5; font-size: 11px; padding: 12px 4px 2px;
+  }
+  .underbar strong { color: #b8c7dd; font-weight: 600 }
+  .tools {
+    margin-top: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    color: #8593a9; font-size: 11px;
+  }
+  fieldset { display: flex; gap: 14px; flex-wrap: wrap; padding: 0; margin: 0; border: 0 }
+  label { display: flex; align-items: center; gap: 6px; cursor: pointer }
+  input { accent-color: #a9c9f5; margin: 0 }
+  #error { color: #ffb6b5; overflow-wrap: anywhere; margin: 12px 4px }
+  a { color: #b9d4fa; text-decoration: none }
+  a:hover { text-decoration: underline }
+  @media(max-width:640px) {
+    body { padding: 18px 10px 26px }
+    .masthead { margin-bottom: 18px }
+    .edition { display: none }
+    .frame { padding: 5px; border-radius: 17px }
+    #surface { min-height: 620px; height: 78vh; border-radius: 12px }
+    .intro { margin-bottom: 12px }
+    .live { display: none }
+  }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important } }
+</style>
+</head>
+<body>
+<main>
+  <div class="masthead">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div><div class="brand-name">NEXUS</div><div class="brand-sub">CREATIVE WORKSPACE SYSTEM</div></div>
+    </div>
+    <div class="edition">BLOOD LANGUAGE EXPERIMENT · 001</div>
+  </div>
+  <section class="intro">
+    <div>
+      <div class="eyebrow">A BETTER VIEW OF YOUR WORK</div>
+      <h1>One space. Many possibilities.</h1>
+      <p>An interactive workspace concept built with Blood and its browser UI runtime.</p>
+    </div>
+    <div class="live"><span class="dot"></span><span id="status" role="status">Starting Blood runtime…</span><span id="counter"></span></div>
+  </section>
+  <div class="frame">
+    <div id="surface" data-height="760" role="group" aria-label="NEXUS interactive workspace">
+      <canvas id="back" aria-hidden="true"></canvas>
+      <canvas id="labels" aria-hidden="true"></canvas>
+      <div id="access"></div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div class="underbar">
+      <span id="stats"></span>
+      <span>Powered by <strong>Blood → WebAssembly</strong></span>
+      <span id="renderer"></span>
+    </div>
+  </div>
+  <div class="tools">
+    <fieldset aria-label="Preview layers">
+      <label><input type="checkbox" id="back-toggle" checked> Shapes</label>
+      <label><input type="checkbox" id="labels-toggle" checked> Labels</label>
+      <label><input type="checkbox" id="inspect"> Inspect accessible controls</label>
+    </fieldset>
+    <span>Keyboard navigation and screen-reader controls are supported by the browser host.</span>
+    <a href="view.txt">View Blood source</a>
+  </div>
+</main>
+<script type="module" src="host.js"></script>
+</body>
+</html>
