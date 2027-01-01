@@ -1,0 +1,274 @@
+/// NEXUS: a multi-section workspace built to exercise Blood's browser UI.
+namespace preview
+
+@derive(Copy, Eq)
+enum Page { Overview, Projects, Studio, Analytics, Activity, Settings }
+
+@derive(Copy)
+enum Msg {
+    GoOverview, GoProjects, GoStudio, GoAnalytics, GoActivity, GoSettings,
+    ToggleNotifications, ToggleFocus, ToggleCompact, ToggleTask, ResetDemo
+}
+
+struct Model {
+    page: Page = .Overview
+    notifications: bool = true
+    focus_mode: bool = false
+    compact: bool = false
+    task_done: bool = false
+}
+
+fn page_name(page: Page) -> str {
+    match page {
+        .Overview => "Overview"
+        .Projects => "Projects"
+        .Studio => "Idea studio"
+        .Analytics => "Analytics"
+        .Activity => "Activity"
+        .Settings => "Settings"
+    }
+}
+
+fn metric(mut v: ui.View<Msg>, key: str, heading: str, value: str, detail: str) {
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 14.0, pad: ui.Insets.all(14.0) })
+    v.col(key, ui.Box { w: .Fill, gap: 5.0, style: card }) { mut v =>
+        v.label(heading)
+        v.text("value", value, ui.StyleId.none())
+        v.label(detail)
+    }
+}
+
+fn project_card(mut v: ui.View<Msg>, key: str, category: str, title: str, progress: str, status: str) {
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 14.0, pad: ui.Insets.all(14.0) })
+    v.col(key, ui.Box { w: .Fill, gap: 7.0, style: card }) { mut v =>
+        v.label(category)
+        v.text("title", title, ui.StyleId.none())
+        v.label(status)
+        v.label(progress)
+        v.button("open", "Open workspace", .GoStudio)
+    }
+}
+
+fn activity_item(mut v: ui.View<Msg>, key: str, when: str, title: str, detail: str) {
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 12.0, pad: ui.Insets.all(12.0) })
+    v.col(key, ui.Box { w: .Fill, gap: 4.0, style: card }) { mut v =>
+        v.label(when)
+        v.text("title", title, ui.StyleId.none())
+        v.label(detail)
+    }
+}
+
+fn overview(mut v: ui.View<Msg>, s: Model) {
+    v.row("metrics", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        metric(mut v, "metric-projects", "ACTIVE PROJECTS", "12", "+3 this month")
+        metric(mut v, "metric-delivery", "DELIVERY HEALTH", "94%", "Across all projects")
+        metric(mut v, "metric-reach", "TOTAL REACH", "28.4K", "+18.6% this week")
+    }
+    let t = ui.Theme.dark()
+    let hero = v.style(ui.Style { bg: .Some(t.surface), radius: 18.0, pad: ui.Insets.all(20.0) })
+    v.col("hero", ui.Box { w: .Fill, gap: 9.0, style: hero }) { mut v =>
+        v.label("YOUR CREATIVE CONTROL CENTER")
+        v.text("hero-title", "Make room for your next big idea.", ui.StyleId.none())
+        v.label("Bring projects, experiments and people into one calm, focused workspace.")
+        v.row("hero-actions", ui.Box { gap: 8.0 }) { mut v =>
+            v.button("explore", "Explore projects", .GoProjects)
+            v.button("open-studio", "Open idea studio", .GoStudio)
+        }
+    }
+    v.row("lower", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        v.col("focus-card", ui.Box { w: .Fill, gap: 8.0, style: hero }) { mut v =>
+            v.label("TODAY'S FOCUS")
+            v.text("focus-title", if s.task_done { "Your priority is complete." } else { "Prepare the launch outline" }, ui.StyleId.none())
+            v.label("A small, clear next step keeps the whole team moving.")
+            v.button("complete-task", if s.task_done { "Mark as pending" } else { "Mark as complete" }, .ToggleTask)
+        }
+        v.col("pulse-card", ui.Box { w: .Fill, gap: 8.0, style: hero }) { mut v =>
+            v.label("WORKSPACE PULSE")
+            v.text("pulse-value", "07", ui.StyleId.none())
+            v.label("Updates worth a look")
+            v.button("view-activity", "View activity", .GoActivity)
+        }
+    }
+    v.label("RECENT PROJECTS")
+    v.row("recent-projects", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        project_card(mut v, "recent-orbit", "BRAND SYSTEM", "Orbit identity refresh", "78% complete", "In progress")
+        project_card(mut v, "recent-atlas", "DIGITAL PRODUCT", "Atlas product launch", "46% complete", "In review")
+    }
+}
+
+fn projects(mut v: ui.View<Msg>) {
+    v.label("A portfolio of work, moving forward.")
+    v.row("project-row-one", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        project_card(mut v, "project-orbit", "BRAND SYSTEM", "Orbit identity refresh", "78% complete", "In progress")
+        project_card(mut v, "project-atlas", "DIGITAL PRODUCT", "Atlas product launch", "46% complete", "In review")
+    }
+    v.row("project-row-two", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        project_card(mut v, "project-north", "CAMPAIGN", "Northstar campaign", "92% complete", "Ready to ship")
+        project_card(mut v, "project-mono", "EXPERIMENT", "Mono motion study", "24% complete", "Exploration")
+    }
+    v.button("new-project", "Start a new project", .GoStudio)
+}
+
+fn studio(mut v: ui.View<Msg>) {
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 16.0, pad: ui.Insets.all(18.0) })
+    v.col("studio-intro", ui.Box { w: .Fill, gap: 8.0, style: card }) { mut v =>
+        v.label("IDEA STUDIO / 01")
+        v.text("studio-title", "Turn a loose thought into a clear direction.", ui.StyleId.none())
+        v.label("A quiet space for concepts, experiments and the first version of something interesting.")
+        v.button("studio-to-project", "Turn an idea into a project", .GoProjects)
+    }
+    v.row("idea-row", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        v.col("idea-one", ui.Box { w: .Fill, gap: 7.0, style: card }) { mut v =>
+            v.label("CONCEPT / A")
+            v.text("idea-a-title", "The signal library", ui.StyleId.none())
+            v.label("A searchable collection of references, patterns and visual directions.")
+            v.button("idea-a-open", "Explore concept", .GoAnalytics)
+        }
+        v.col("idea-two", ui.Box { w: .Fill, gap: 7.0, style: card }) { mut v =>
+            v.label("CONCEPT / B")
+            v.text("idea-b-title", "One clear space", ui.StyleId.none())
+            v.label("A minimal home for a team's most important work.")
+            v.button("idea-b-open", "Explore concept", .GoProjects)
+        }
+    }
+    v.col("studio-note", ui.Box { w: .Fill, gap: 7.0, style: card }) { mut v =>
+        v.label("WORKFLOW NOTE")
+        v.text("note-title", "Capture first. Refine second.", ui.StyleId.none())
+        v.label("Good ideas become useful when they have a next action, an owner and a small first milestone.")
+    }
+}
+
+fn analytics(mut v: ui.View<Msg>) {
+    v.row("analytics-metrics", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+        metric(mut v, "metric-growth", "GROWTH", "+18.6%", "Compared with last week")
+        metric(mut v, "metric-output", "OUTPUT", "36 items", "Across 4 active projects")
+        metric(mut v, "metric-focus", "FOCUS TIME", "24.5 hrs", "Team total this week")
+    }
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 16.0, pad: ui.Insets.all(16.0) })
+    v.col("trend-card", ui.Box { w: .Fill, gap: 10.0, style: card }) { mut v =>
+        v.label("WEEKLY MOMENTUM")
+        v.text("trend-title", "A steady week, with a strong finish.", ui.StyleId.none())
+        v.row("bars", ui.Box { w: .Fill, h: .Fixed { pt: 112.0 }, gap: 10.0 }) { mut v =>
+            let bar = v.style(ui.Style { bg: .Some(t.text), radius: 5.0 })
+            v.col("bar-mon", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 38.0 }, style: bar })
+                v.label("MON")
+            }
+            v.col("bar-tue", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 54.0 }, style: bar })
+                v.label("TUE")
+            }
+            v.col("bar-wed", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 46.0 }, style: bar })
+                v.label("WED")
+            }
+            v.col("bar-thu", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 76.0 }, style: bar })
+                v.label("THU")
+            }
+            v.col("bar-fri", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 92.0 }, style: bar })
+                v.label("FRI")
+            }
+            v.col("bar-sat", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("fill", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 62.0 }, style: bar })
+                v.label("SAT")
+            }
+        }
+    }
+    v.label("INSIGHT")
+    v.label("Projects with a clear next milestone are moving faster than projects still in exploration.")
+}
+
+fn activity(mut v: ui.View<Msg>) {
+    v.label("A running record of the work taking shape.")
+    activity_item(mut v, "activity-one", "TODAY · 10:42", "Orbit identity refresh moved forward", "The visual direction was approved and the next milestone is ready.")
+    activity_item(mut v, "activity-two", "TODAY · 09:18", "A new concept entered the studio", "The signal library was added to the idea board.")
+    activity_item(mut v, "activity-three", "YESTERDAY · 16:05", "Atlas product launch reached review", "The latest product flow is ready for feedback.")
+    activity_item(mut v, "activity-four", "YESTERDAY · 11:30", "Northstar campaign is nearly complete", "The final delivery checklist is being prepared.")
+}
+
+fn settings(mut v: ui.View<Msg>, s: Model) {
+    let t = ui.Theme.dark()
+    let card = v.style(ui.Style { bg: .Some(t.surface), radius: 16.0, pad: ui.Insets.all(16.0) })
+    v.col("preferences", ui.Box { w: .Fill, gap: 12.0, style: card }) { mut v =>
+        v.label("PREFERENCES")
+        ui.kit.switch(mut v, "notifications", "Workspace notifications", s.notifications, .ToggleNotifications, .Dark)
+        ui.kit.switch(mut v, "focus", "Focus mode", s.focus_mode, .ToggleFocus, .Dark)
+        ui.kit.switch(mut v, "compact", "Compact workspace", s.compact, .ToggleCompact, .Dark)
+    }
+    v.col("about", ui.Box { w: .Fill, gap: 7.0, style: card }) { mut v =>
+        v.label("ABOUT THIS EXPERIMENT")
+        v.text("about-title", "Built with Blood.", ui.StyleId.none())
+        v.label("The application state, navigation and interface layout are written in Blood. The browser host provides the WebAssembly bridge and rendering surface.")
+        v.button("reset-demo", "Reset demo preferences", .ResetDemo)
+    }
+}
+
+pub fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = ui.Theme.dark()
+    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(16.0) })
+    let side = v.style(ui.Style { bg: .Some(t.surface), radius: 16.0, pad: ui.Insets.all(12.0) })
+    v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 12.0, style: root }) { mut v =>
+        v.row("topbar", ui.Box { w: .Fill, h: .Fixed { pt: 42.0 }, gap: 10.0 }) { mut v =>
+            v.text("brand", "NEXUS", ui.StyleId.none())
+            v.label("CREATIVE WORKSPACE")
+            v.button("top-notifications", "Notifications", .ToggleNotifications)
+            v.button("top-settings", "Settings", .GoSettings)
+        }
+        v.row("body", ui.Box { w: .Fill, h: .Fill, gap: 12.0 }) { mut v =>
+            v.col("sidebar", ui.Box { w: .Fixed { pt: 164.0 }, h: .Fill, gap: 8.0, style: side }) { mut v =>
+                v.label("NAVIGATION")
+                v.button("nav-overview", "Overview", .GoOverview)
+                v.button("nav-projects", "Projects", .GoProjects)
+                v.button("nav-studio", "Idea studio", .GoStudio)
+                v.button("nav-analytics", "Analytics", .GoAnalytics)
+                v.button("nav-activity", "Activity", .GoActivity)
+                v.button("nav-settings", "Settings", .GoSettings)
+                v.label("NEXUS / 001")
+            }
+            v.scroll("main-scroll", ui.Box { w: .Fill, h: .Fill, gap: 10.0 }) { mut v =>
+                v.col("main-content", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+                    v.label("YOUR WORKSPACE")
+                    v.text("page-title", page_name(s.page), ui.StyleId.none())
+                    v.label("A clear view of the work, the people and the next step.")
+                    match s.page {
+                        .Overview => overview(mut v, s)
+                        .Projects => projects(mut v)
+                        .Studio => studio(mut v)
+                        .Analytics => analytics(mut v)
+                        .Activity => activity(mut v)
+                        .Settings => settings(mut v, s)
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .GoOverview => s.page = .Overview
+        .GoProjects => s.page = .Projects
+        .GoStudio => s.page = .Studio
+        .GoAnalytics => s.page = .Analytics
+        .GoActivity => s.page = .Activity
+        .GoSettings => s.page = .Settings
+        .ToggleNotifications => s.notifications = !s.notifications
+        .ToggleFocus => s.focus_mode = !s.focus_mode
+        .ToggleCompact => s.compact = !s.compact
+        .ToggleTask => s.task_done = !s.task_done
+        .ResetDemo => {
+            s.notifications = true
+            s.focus_mode = false
+            s.compact = false
+            s.task_done = false
+        }
+    }
+    move cmds
+}
