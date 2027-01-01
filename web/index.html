@@ -53,6 +53,10 @@
   }
   .mark::before { width: 17px; height: 5px; left: 10px; top: 16px }
   .mark::after { width: 5px; height: 17px; left: 16px; top: 10px }
+  .mark { animation: mark-float 7s ease-in-out infinite }
+  .dot { animation: pulse 2.4s ease-in-out infinite }
+  @keyframes mark-float { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-3px) rotate(5deg) } }
+  @keyframes pulse { 0%,100% { opacity: 1; box-shadow: 0 0 12px #77d6b288 } 50% { opacity: .55; box-shadow: 0 0 3px #77d6b244 } }
   .brand-name { font-size: 15px; font-weight: 760; letter-spacing: .18em }
   .brand-sub { color: #8492a9; font-size: 11px; letter-spacing: .13em; margin-top: 1px }
   .edition {
