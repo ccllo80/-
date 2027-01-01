@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="$ROOT/.cache"
 UPSTREAM="$CACHE/blood"
 BLOOD_REF="${BLOOD_REF:-v0.0.30}"
+BLOOD_VERSION="${BLOOD_REF#v}"
 
 command -v git >/dev/null || { echo "git is required" >&2; exit 1; }
 command -v clang >/dev/null || { echo "clang is required" >&2; exit 1; }
@@ -15,8 +16,8 @@ if [[ ! -d "$UPSTREAM/.git" ]]; then
   git clone --depth 1 --branch "$BLOOD_REF" https://github.com/anomalyco/blood.git "$UPSTREAM"
 fi
 
-if [[ ! -x "$HOME/.blood/bin/blood" ]]; then
-  (cd "$UPSTREAM" && sh tools/install/install.sh --version "${BLOOD_REF#v}")
+if [[ ! -x "$HOME/.blood/bin/blood" ]] || ! "$HOME/.blood/bin/blood" --version 2>&1 | grep -Fq "$BLOOD_VERSION"; then
+  (cd "$UPSTREAM" && sh tools/install/install.sh --version "$BLOOD_VERSION")
 fi
 
 export PATH="$HOME/.blood/bin:$PATH"
